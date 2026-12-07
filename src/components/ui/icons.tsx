@@ -101,6 +101,19 @@ export const Mail = (props: IconProps) => (
   </Icon>
 );
 
+export const Message = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L8 20.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+  </Icon>
+);
+
+export const ContactCard = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="9.5" cy="8" r="3.5" />
+    <path d="M3.5 19.5c0-3 2.7-5.5 6-5.5s6 2.5 6 5.5M18.5 8v6M15.5 11h6" />
+  </Icon>
+);
+
 export const Check = (props: IconProps) => (
   <Icon {...props}>
     <path d="m5 12.5 4.5 4.5L19 7.5" />

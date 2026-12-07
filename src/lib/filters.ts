@@ -25,9 +25,9 @@ export const PRICE_BANDS: Array<{
   max: number;
 }> = [
   { id: "any", label: "Any price", min: 0, max: Infinity },
-  { id: "under-5m", label: "Under $5M", min: 0, max: 5_000_000 },
-  { id: "5m-10m", label: "$5M – $10M", min: 5_000_000, max: 10_000_000 },
-  { id: "over-10m", label: "$10M +", min: 10_000_000, max: Infinity },
+  { id: "under-500k", label: "Under $500K", min: 0, max: 500_000 },
+  { id: "500k-1m", label: "$500K – $1M", min: 500_000, max: 1_000_000 },
+  { id: "over-1m", label: "$1M +", min: 1_000_000, max: Infinity },
 ];
 
 export const BED_OPTIONS = [
@@ -35,7 +35,6 @@ export const BED_OPTIONS = [
   { value: 3, label: "3+ beds" },
   { value: 4, label: "4+ beds" },
   { value: 5, label: "5+ beds" },
-  { value: 6, label: "6+ beds" },
 ];
 
 /** Sub-type options present in a dataset, in a stable order. */

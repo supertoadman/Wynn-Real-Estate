@@ -24,7 +24,7 @@ export function Footer() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-[radial-gradient(50%_80%_at_50%_120%,rgb(200_16_46/0.22),transparent)]"
       />
 
-      <div className="relative mx-auto max-w-[1680px] px-5 pt-20 md:px-10 md:pt-28">
+      <div className="gutter relative mx-auto max-w-[1680px] pt-20 md:pt-28">
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
             <Logo />
@@ -60,11 +60,18 @@ export function Footer() {
             </h2>
             <address className="mt-6 space-y-3.5 text-sm not-italic text-alabaster/70">
               <p>
-                {contact.addressLines.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
+                <a
+                  href={contact.mapHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block transition-colors hover:text-gold-bright"
+                >
+                  {contact.addressLines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </a>
               </p>
               <p>
                 <a
@@ -114,17 +121,22 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Oversized wordmark, bleeding off the bottom edge. */}
-        <p
-          aria-hidden
-          className="pointer-events-none mt-20 select-none bg-linear-to-b from-white/[0.14] to-white/0 bg-clip-text text-center font-display text-[clamp(5rem,21.5vw,24rem)] font-extrabold leading-[0.72] tracking-[-0.04em] whitespace-nowrap text-transparent"
-        >
-          WYNN
-        </p>
+        {/*
+          Oversized wordmark, bleeding off the bottom edge. Sized from the
+          width of its own container, so all four letters fit on any screen.
+        */}
+        <div className="@container mt-20">
+          <p
+            aria-hidden
+            className="pointer-events-none select-none bg-linear-to-b from-white/[0.14] to-white/0 bg-clip-text text-center font-display text-[17.6cqw] font-extrabold leading-[0.72] tracking-[-0.04em] whitespace-nowrap text-transparent"
+          >
+            WYNN
+          </p>
+        </div>
       </div>
 
       <div className="relative border-t border-white/10">
-        <div className="mx-auto flex max-w-[1680px] flex-col gap-3 px-5 py-6 text-xs text-alabaster/45 md:flex-row md:items-center md:justify-between md:px-10">
+        <div className="gutter mx-auto flex max-w-[1680px] flex-col gap-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 text-xs text-alabaster/45 md:flex-row md:items-center md:justify-between">
           <p>
             © <CopyrightYear /> {legal.entity}. All rights reserved. {legal.license}
           </p>

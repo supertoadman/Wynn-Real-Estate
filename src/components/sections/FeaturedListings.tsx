@@ -123,7 +123,7 @@ export function FeaturedListings({ properties, neighborhoods }: FeaturedListings
       id="listings"
       className="relative z-10 rounded-t-[2rem] bg-alabaster py-24 text-obsidian md:rounded-t-[3rem] md:py-36"
     >
-      <div className="mx-auto max-w-[1680px] px-5 md:px-10">
+      <div className="mx-auto max-w-[1680px] gutter">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             tone="light"
@@ -227,7 +227,7 @@ export function FeaturedListings({ properties, neighborhoods }: FeaturedListings
             Most of our business comes from past clients and the people they send us.
           </p>
           <MagneticButton
-            href="/#contact"
+            href="#contact"
             variant="dark"
             size="lg"
             onClick={() => setInquiry({ intent: "buy" })}

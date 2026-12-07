@@ -107,7 +107,7 @@ export function formatListingStatus(property: Property): string {
 }
 
 const SUB_TYPE_LABELS: Record<PropertySubType, string> = {
-  SingleFamilyResidence: "Residence",
+  SingleFamilyResidence: "Single family",
   Estate: "Estate",
   Condominium: "Condominium",
   Penthouse: "Penthouse",

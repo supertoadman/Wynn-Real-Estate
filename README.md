@@ -29,18 +29,20 @@ Copy `.env.example` to `.env.local` to set the public site URL and the CRM webho
 ```text
 src/
 ├── app/                  Routes, root layout, global CSS
+│   ├── demo/             The full layout with sample listings (/demo)
 │   └── api/leads/        POST endpoint for the consultation form
 ├── components/
 │   ├── canvas/           WebGL scenes (client-only, dynamically imported)
-│   ├── layout/           Navbar, mobile drawer, footer, providers
+│   ├── layout/           Navbar, mobile drawer, phone contact dock, footer, providers
 │   ├── sections/         Homepage sections, each self-contained
 │   ├── listings/         Property card, filter bar, quick view, shared state
 │   └── ui/               Primitives: MagneticButton, RevealText, GlassCard…
-├── data/                 Mock listings / neighborhoods (RESO-shaped)
+├── data/                 Sample listings / neighborhoods (RESO-shaped)
 ├── hooks/                useMousePosition, useMediaQuery, useScrollProgress…
 ├── lib/
 │   ├── api/              Listing + lead adapters (swap mock data for MLS/CRM here)
 │   ├── animations.ts     Shared easing, durations and motion variants
+│   ├── handoff.ts        Writes the consultation form out as a text / email
 │   ├── filters.ts        Pure listing-search logic
 │   ├── formatters.ts     Currency, area, address and status formatting
 │   ├── site.ts           Brokerage name, contact details, licence
@@ -65,7 +67,7 @@ Every push to `main` runs `.github/workflows/deploy-pages.yml`, which publishes 
 
 GitHub Pages only serves files, so that workflow builds a static export (`NEXT_PUBLIC_STATIC_EXPORT=true`), which differs from the normal build:
 
-- **No lead endpoint.** `src/app/api` is removed before the build, and the consultation form tells visitors it isn't connected instead of sending.
+- **No lead endpoint.** `src/app/api` is removed before the build. The consultation form still works: it writes the visitor's answers into a message and opens it in their own Messages or Mail app, addressed to the broker's direct line or the office email (`src/lib/handoff.ts`). Nothing is stored or sent through a third party.
 - **No Cache Components.** Next can't combine them with a static export, so `next.config.ts` enables only the `"use cache"` directive through the deprecated `experimental.useCache` flag. Re-check this when upgrading Next.
 - **Photos are sized by the photo CDN** through `src/lib/image-loader.ts`, because Next's image optimizer needs a server.
 - **Hidden from search engines** (`noindex`, set in `src/app/layout.tsx`) while the content is placeholder.
@@ -82,21 +84,51 @@ Answers stay in the visitor's browser until the last screen, where "Send my answ
 
 To send one person's answers somewhere else, add the recipient after a `#` when sharing the link: `…/intake/#2155550123` or `…/intake/#you@example.com`.
 
+## The live homepage and the demo page
+
+The homepage (`/`) shows only what is real: the broker, her credentials, services and contact details. It has **no house photos and no listings**: a short "Homes for sale" section asks visitors to call or text her for the current list.
+
+The stock photos are not just hidden there: none of their addresses reach the page. The service panels carry no photo data (`servicePillars`), and the listing quick view is mounted by the demo page alone.
+
+`/demo` (<https://supertoadman.github.io/Wynn-Real-Estate/demo>) is the full layout as it will look once listings are connected: the listing grid and search, the neighborhood explorer, and photos behind the service panels. A gold strip above the menu, and a label on every card, say it is sample content. It is not linked from the site and is hidden from search engines; share the address directly.
+
+The sample listings are set in real nearby towns (Huntingdon Valley, Abington, Jenkintown, Southampton) so the demo looks like her market, but every street, price, figure and photo is made up; the photos are Unsplash stock images of other houses. There are no sold homes among them, because she asked not to show sold homes.
+
+When real listings are connected, move `FeaturedListings`, `MarketExplorer` and `PropertyQuickViewModal` (and the `photos` prop on `AboutWynn`, if she supplies photos for the service panels) from `app/demo/page.tsx` back into `app/page.tsx`, replace `HomesForSale` (keep its broker card), put Listings and Neighborhoods back in `primaryNav`, set `SAMPLE_DATA` to false, and delete the demo route.
+
+## Phones
+
+The site is built for a phone first, an iPhone in particular.
+
+- **Hero.** On a phone the 3D model sits in the space above the headline rather than behind it. `Hero` measures that space and hands it to the scene as a `HeroStage`, so the model fits whatever the screen height, and it turns slowly by itself because there is no mouse to turn it.
+- **Contact dock.** `ActionDock` is a bar at thumb height with Call, Text and Book a consultation. It shows below the hero, and hides over the broker card, the form and the footer, which offer the same things.
+- **Broker card.** `HomesForSale` holds Irina's card: direct line, call, text, and "Save to your contacts", which downloads `public/irina-wynn.vcf`. That file repeats the details in `src/lib/site.ts`; change both together.
+- **Edge to edge.** The viewport covers the whole screen (`viewportFit: "cover"`), so anything fixed pads itself with `env(safe-area-inset-*)`, and sections use the `gutter` utility instead of `px-5 md:px-10` to clear the notch when the phone is turned sideways.
+- **Form fields are 16px** on phones. iOS zooms the page into any field with smaller text.
+- **Link previews.** `src/app/opengraph-image.jpg` is the picture shown when the address is texted or posted, and `apple-icon.png` is the home-screen icon. The preview is a 1200 × 630 screenshot of the desktop hero with the buttons hidden; retake it if the hero changes.
+
+Two things to know when editing `src/app/globals.css`:
+
+- Restart `npm run dev` after adding or changing an `@utility`. The dev server does not pick those up on its own.
+- In the glass utilities, keep `-webkit-backdrop-filter` above `backdrop-filter`. The other way round, the CSS minifier drops the unprefixed line and only Safari blurs.
+
 ## Before launch
 
-**Real, from the broker's intake answers (November 2026):** the brokerage name, broker, license number, phones, email, office address and hours in `src/lib/site.ts`, and the services, credentials and copy in `src/data/content.ts` and the section components. Copy is limited to what she confirmed; claims she did not confirm (off-market sales, film and video marketing, sales figures) were removed.
+**Real, from the broker's intake answers (November 2026):** the brokerage name, broker, license number, phones, email, office address and hours in `src/lib/site.ts`, and the services, credentials and copy in `src/data/content.ts` and the section components. Copy is limited to what she confirmed; claims she did not confirm (off-market sales, film and video marketing, sales figures, awards, testimonials) are left out.
 
-**Still sample content, labelled as such on the site while `SAMPLE_DATA` in `src/data/sample.ts` is true:**
+**Still sample content, shown only on `/demo` while `SAMPLE_DATA` in `src/data/sample.ts` is true:**
 
-- Listings in `src/data/properties.ts` (fictional). She has current listings on Bright MLS; they need an IDX feed or manual entry, with photos she has the rights to.
-- Neighborhoods and market statistics in `src/data/neighborhoods.ts` (fictional). The towns she works in and her main county were left blank.
-- Photography (stock images hot-linked from Unsplash), including the service panels.
+- Listings in `src/data/properties.ts`. She has 4 to 10 homes for sale on Bright MLS; they need an IDX feed or manual entry, with photos she has the rights to (her listing photos are taken by a hired photographer).
+- Neighborhoods and market figures in `src/data/neighborhoods.ts`. The towns are a guess: she left the towns she works in and her main county blank.
+- Photography (Unsplash stock), including the service panels (`demoPillarPhotos`).
 
 **To confirm or collect:**
 
-- The exact business name on the brokerage's Pennsylvania license (left blank; she says "Wynn Real Estate" is it). 49 Pa. Code § 35.305(a) requires advertising under that name.
+- That the brokerage is licensed as exactly "Wynn Real Estate" (she says it is; 49 Pa. Code § 35.305(a) requires advertising under the licensed name). Check the Commission's license record.
 - Her year of first licensure. The site says "20+" years from her "21 to 30 years" answer.
-- Facebook and Instagram addresses, her second language besides Russian, headshot and logo files, whether she owns a domain, and client permission before quoting any reviews.
-- Have the broker review the site before launch.
+- The towns and county she works in.
+- Facebook and Instagram addresses (she has both), her other language besides English and Russian, headshot and logo files (she has both), and whether she owns a domain.
+- Client permission before quoting any reviews (her reviews are on Google and Facebook; she was "not sure" clients agreed to be quoted).
+- Have the broker review the site, and the demo, before launch.
 
-**Before going public:** remove the `noindex` in `src/app/layout.tsx`, connect the consultation form (she wants enquiries texted to her), and add rate limiting and bot protection to `POST /api/leads`.
+**Before going public:** remove the `noindex` in `src/app/layout.tsx`. On a static host the consultation form already reaches her as a text or an email written by the visitor (she asked for texts). On a Node host, connect `POST /api/leads` to something that texts her, and add rate limiting and bot protection to it.

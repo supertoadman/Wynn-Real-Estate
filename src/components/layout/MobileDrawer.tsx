@@ -4,19 +4,21 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Icon, MagneticButton } from "@/components/ui";
-import { primaryNav } from "@/data";
 import { useAnchorClick, useScrollLock } from "@/hooks";
 import { EASE, maskUp, stagger } from "@/lib/animations";
 import { siteConfig } from "@/lib/site";
+import type { NavItem } from "@/types";
 
 interface MobileDrawerProps {
+  items: NavItem[];
   open: boolean;
   onClose: () => void;
 }
 
 /** Full-screen navigation for small viewports, revealed with a vertical wipe. */
-export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
+export function MobileDrawer({ items, open, onClose }: MobileDrawerProps) {
   const handleAnchorClick = useAnchorClick();
+  const firstName = siteConfig.broker.name.split(" ")[0];
   useScrollLock(open);
 
   useEffect(() => {
@@ -41,7 +43,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
           animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
           exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
           transition={{ duration: 0.8, ease: EASE.inOutQuart }}
-          className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-obsidian px-5 pb-8 pt-[104px] lg:hidden"
+          className="gutter fixed inset-0 z-40 flex flex-col overflow-y-auto bg-obsidian pb-[max(2rem,env(safe-area-inset-bottom))] pt-[calc(104px+env(safe-area-inset-top))] lg:hidden"
         >
           <div
             aria-hidden
@@ -54,7 +56,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             animate="visible"
             className="relative flex flex-1 flex-col justify-center gap-1"
           >
-            {primaryNav.map((item, index) => (
+            {items.map((item, index) => (
               <li key={item.href} className="overflow-hidden border-b border-white/10">
                 <motion.div variants={maskUp}>
                   <Link
@@ -84,17 +86,35 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.8, ease: EASE.outExpo }}
-            className="relative mt-10 flex flex-col gap-6"
+            className="relative mt-10 flex flex-col gap-4"
           >
-            <div className="flex flex-col gap-2 text-sm text-alabaster/70">
-              <a href={siteConfig.contact.phoneHref} className="tabular-nums">
-                {siteConfig.contact.phone}
+            <div className="grid grid-cols-2 gap-3">
+              <a
+                href={siteConfig.broker.mobileHref}
+                className="flex h-13 items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] text-sm font-semibold text-alabaster active:bg-white/10"
+              >
+                <Icon.Phone className="text-lg text-gold" />
+                Call {firstName}
               </a>
-              <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
+              <a
+                href={siteConfig.broker.smsHref}
+                className="flex h-13 items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] text-sm font-semibold text-alabaster active:bg-white/10"
+              >
+                <Icon.Message className="text-lg text-gold" />
+                Text {firstName}
+              </a>
             </div>
-            <MagneticButton href="/#contact" size="lg" onClick={onClose} className="w-full">
+            <MagneticButton href="#contact" size="lg" onClick={onClose} className="w-full">
               Book a consultation
             </MagneticButton>
+            <p className="text-center text-xs text-alabaster/50">
+              Office{" "}
+              <a href={siteConfig.contact.phoneHref} className="tabular-nums text-alabaster/75">
+                {siteConfig.contact.phone}
+              </a>
+              <span className="px-2 text-gold">·</span>
+              {siteConfig.contact.hours}
+            </p>
           </motion.div>
         </motion.div>
       )}

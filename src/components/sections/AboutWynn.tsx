@@ -8,11 +8,15 @@ import { AnimatedNumber, Icon, MagneticButton, SectionHeading } from "@/componen
 import { fadeUp, inView } from "@/lib/animations";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import type { BrokerageFact, LeadIntent, ServicePillar } from "@/types";
+import type { BrokerageFact, LeadIntent, PillarPhotos, ServicePillar } from "@/types";
 
 interface AboutWynnProps {
   facts: BrokerageFact[];
   pillars: ServicePillar[];
+  /** Two-digit section number in the heading. */
+  index?: string;
+  /** Photos behind the service panels. The live homepage passes none. */
+  photos?: PillarPhotos;
 }
 
 /**
@@ -20,14 +24,14 @@ interface AboutWynnProps {
  * here comes from the broker's own intake answers.
  */
 const MANIFESTO =
-  "Buying or selling a home is personal. Irina Wynn has lived here, and raised her family here, for more than twenty years. She works the way a good neighbor would: *patient* with your questions, *honest* about the numbers, and *tough* at the negotiating table.";
+  "Buying or selling a home is personal. Irina Wynn has lived here for more than twenty years and raised her family here. She knows the neighborhoods and the people in them, and works the way a good neighbor would: *patient* with your questions, *honest* about the numbers, and *tough* at the negotiating table.";
 
 /**
  * The firm: a manifesto that illuminates word by word as it scrolls, the
  * brokerage's credentials, and the Buy / Sell / Invest pillars as an
  * expanding triptych.
  */
-export function AboutWynn({ facts, pillars }: AboutWynnProps) {
+export function AboutWynn({ facts, pillars, index = "03", photos }: AboutWynnProps) {
   const manifesto = useRef<HTMLParagraphElement>(null);
 
   useGSAP(
@@ -64,9 +68,9 @@ export function AboutWynn({ facts, pillars }: AboutWynnProps) {
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40%_30%_at_50%_0%,rgb(245_183_0/0.08),transparent_70%)]"
       />
 
-      <div className="mx-auto max-w-[1680px] px-5 md:px-10">
+      <div className="mx-auto max-w-[1680px] gutter">
         <SectionHeading
-          index="03"
+          index={index}
           eyebrow="About Wynn Real Estate"
           title={"Straight answers.\nStrong *negotiation.*"}
         />
@@ -136,7 +140,7 @@ export function AboutWynn({ facts, pillars }: AboutWynnProps) {
           ))}
         </dl>
 
-        <ServiceTriptych pillars={pillars} />
+        <ServiceTriptych pillars={pillars} photos={photos} />
       </div>
     </section>
   );
@@ -144,12 +148,18 @@ export function AboutWynn({ facts, pillars }: AboutWynnProps) {
 
 /* -------------------------------------------------------------------------- */
 
-function ServiceTriptych({ pillars }: { pillars: ServicePillar[] }) {
+function ServiceTriptych({
+  pillars,
+  photos,
+}: {
+  pillars: ServicePillar[];
+  photos?: PillarPhotos;
+}) {
   const { setInquiry } = useListings();
   const [active, setActive] = useState<LeadIntent>(pillars[0]?.intent ?? "buy");
 
   return (
-    <div className="mt-24 md:mt-32">
+    <div id="services" className="mt-24 scroll-mt-28 md:mt-32">
       <motion.p
         variants={fadeUp}
         initial="hidden"
@@ -165,6 +175,7 @@ function ServiceTriptych({ pillars }: { pillars: ServicePillar[] }) {
         {pillars.map((pillar, index) => {
           const open = pillar.intent === active;
           const panelId = `pillar-${pillar.intent}`;
+          const photo = photos?.[pillar.intent];
 
           return (
             <motion.article
@@ -182,16 +193,27 @@ function ServiceTriptych({ pillars }: { pillars: ServicePillar[] }) {
                 open ? "border-gold/40 lg:grow-[2.6]" : "border-white/10 lg:grow",
               )}
             >
-              <Image
-                src={pillar.image.url}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                className={cn(
-                  "-z-20 object-cover transition-[opacity,scale,filter] duration-[1400ms] ease-out-expo",
-                  open ? "scale-100 opacity-55" : "scale-110 opacity-20 grayscale",
-                )}
-              />
+              {photo ? (
+                <Image
+                  src={photo.url}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  className={cn(
+                    "-z-20 object-cover transition-[opacity,scale,filter] duration-[1400ms] ease-out-expo",
+                    open ? "scale-100 opacity-55" : "scale-110 opacity-20 grayscale",
+                  )}
+                />
+              ) : (
+                // Brand glow in place of a photo; it warms up as the panel opens.
+                <div
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-0 -z-20 bg-[radial-gradient(70%_60%_at_100%_0%,rgb(200_16_46/0.32),transparent_70%),radial-gradient(60%_50%_at_0%_100%,rgb(245_183_0/0.16),transparent_70%)] transition-opacity duration-[1400ms] ease-out-expo",
+                    open ? "opacity-100" : "opacity-30",
+                  )}
+                />
+              )}
               <div
                 aria-hidden
                 className="absolute inset-0 -z-10 bg-linear-to-t from-obsidian via-obsidian/75 to-obsidian/30"

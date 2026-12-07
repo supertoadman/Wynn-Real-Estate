@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans, Syne } from "next/font/google";
 import type { ReactNode } from "react";
-import { Footer, Navbar, Providers } from "@/components/layout";
-import { PropertyQuickViewModal } from "@/components/listings";
+import { ActionDock, Footer, Navbar, Providers } from "@/components/layout";
 import { Cursor } from "@/components/ui";
 import { isStaticExport, siteConfig } from "@/lib/site";
 import "./globals.css";
@@ -30,7 +29,9 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  // Origin only: Next adds the base path to image addresses itself, so a site
+  // URL that already ends in it (GitHub Pages) would repeat it.
+  metadataBase: new URL(new URL(siteConfig.url).origin),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s — ${siteConfig.name}`,
@@ -57,6 +58,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#09090b",
   colorScheme: "dark",
+  // Draw edge to edge on phones. Fixed bars and the page gutter then pad
+  // themselves with `env(safe-area-inset-*)` to clear the notch and home bar.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -79,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Footer />
 
           {/* Global overlays */}
-          <PropertyQuickViewModal />
+          <ActionDock />
           <Cursor />
         </Providers>
       </body>

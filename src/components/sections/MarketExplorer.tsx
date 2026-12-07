@@ -66,14 +66,14 @@ export function MarketExplorer({ neighborhoods, properties }: MarketExplorerProp
       />
       <div aria-hidden className="grain pointer-events-none absolute inset-0 -z-10 opacity-[0.05]" />
 
-      <div className="mx-auto max-w-[1680px] px-5 md:px-10">
+      <div className="mx-auto max-w-[1680px] gutter">
         <SectionHeading
           index="02"
           eyebrow="Neighborhood explorer"
           title={"Know the market\nbefore you *move.*"}
           description={
             SAMPLE_DATA
-              ? "Sample neighborhoods and figures, shown to preview the layout. The areas we work in and Bright MLS market data will replace them."
+              ? "Nearby towns with sample figures, shown to preview the layout. Real Bright MLS market data will replace them."
               : "Choose a neighborhood to see what is selling, how quickly, and for how much."
           }
         />
@@ -225,12 +225,20 @@ export function MarketExplorer({ neighborhoods, properties }: MarketExplorerProp
             {/* Market figures */}
             <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 lg:grid-cols-4">
               <Stat label="Median sale price">
-                <AnimatedNumber
-                  value={market.medianSalePrice / 1_000_000}
-                  decimals={2}
-                  prefix="$"
-                  suffix="M"
-                />
+                {market.medianSalePrice >= 1_000_000 ? (
+                  <AnimatedNumber
+                    value={market.medianSalePrice / 1_000_000}
+                    decimals={2}
+                    prefix="$"
+                    suffix="M"
+                  />
+                ) : (
+                  <AnimatedNumber
+                    value={Math.round(market.medianSalePrice / 1_000)}
+                    prefix="$"
+                    suffix="K"
+                  />
+                )}
               </Stat>
               <Stat label="Year over year" accent>
                 <Icon.TrendUp className="mr-1.5 inline-block text-[0.7em]" />

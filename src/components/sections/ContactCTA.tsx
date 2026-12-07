@@ -6,6 +6,7 @@ import { useListings } from "@/components/listings";
 import { Icon, MagneticButton, SectionHeading } from "@/components/ui";
 import { EASE, fadeUp, inView } from "@/lib/animations";
 import { formatStreetAddress } from "@/lib/formatters";
+import { buildLeadHandoff, type LeadHandoff } from "@/lib/handoff";
 import { isStaticExport, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { LEAD_INTENTS, LEAD_TIMELINES, validateLead } from "@/lib/validation";
@@ -21,22 +22,25 @@ const ASSURANCES = [
   `${siteConfig.broker.languages.join(" and ")} spoken`,
 ];
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "success" | "error" | "handoff";
 
 const EMPTY = { fullName: "", email: "", phone: "", message: "", company: "" };
 
 /**
- * Consultation / lead-capture section. Validates in the browser, posts to
- * `/api/leads`, and carries context from elsewhere on the page — the intent
- * chosen in a service pillar, or the listing a visitor asked to view.
+ * Consultation / lead-capture section. Validates in the browser and carries
+ * context from elsewhere on the page — the intent chosen in a service pillar,
+ * or the listing a visitor asked to view. With a server behind it, the form
+ * posts to `/api/leads`; on the static build it hands the written message to
+ * the visitor's own Messages or Mail app instead (see `lib/handoff`).
  */
-export function ContactCTA() {
+export function ContactCTA({ index = "04" }: { index?: string }) {
   const { inquiry, setInquiry } = useListings();
   const [fields, setFields] = useState(EMPTY);
   const [timeline, setTimeline] = useState<LeadTimeline>("3-months");
   const [errors, setErrors] = useState<LeadFieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [serverMessage, setServerMessage] = useState("");
+  const [handoff, setHandoff] = useState<LeadHandoff | null>(null);
 
   const intent = inquiry.intent ?? "buy";
   const listing = inquiry.property;
@@ -69,11 +73,11 @@ export function ContactCTA() {
     setErrors({});
 
     if (isStaticExport) {
-      // Nothing can receive the enquiry here, so say so rather than fail vaguely.
-      setServerMessage(
-        "This preview of the site isn't connected to an inbox yet, so your enquiry was not sent.",
+      // No server to post to: the visitor sends the message themselves.
+      setHandoff(
+        buildLeadHandoff(check.data, listing && formatStreetAddress(listing.address)),
       );
-      setStatus("error");
+      setStatus("handoff");
       return;
     }
 
@@ -96,7 +100,7 @@ export function ContactCTA() {
       setStatus("error");
     } catch {
       setServerMessage(
-        `We couldn't send your enquiry. Please try again, or call ${siteConfig.contact.phone}.`,
+        `We couldn't send your request. Please try again, or call ${siteConfig.contact.phone}.`,
       );
       setStatus("error");
     }
@@ -110,11 +114,11 @@ export function ContactCTA() {
 
   return (
     <section id="contact" className="relative bg-alabaster py-24 text-obsidian md:py-36">
-      <div className="mx-auto grid max-w-[1680px] gap-14 px-5 md:px-10 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto grid max-w-[1680px] gap-14 gutter lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6 lg:pr-10">
           <SectionHeading
             tone="light"
-            index="04"
+            index={index}
             eyebrow="Consultation"
             title={"Start with a\n*straight* conversation."}
             description="Tell us what you are considering. We'll come back with a clear view of the market, your options, and how we would approach it — whether you act this quarter or next year."
@@ -170,6 +174,20 @@ export function ContactCTA() {
                 {siteConfig.contact.email}
               </a>
             </ContactLine>
+            <ContactLine icon={<Icon.MapPin />} label={`Office, ${siteConfig.contact.hours.toLowerCase()}`}>
+              <a
+                href={siteConfig.contact.mapHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-crimson"
+              >
+                {siteConfig.contact.addressLines.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </a>
+            </ContactLine>
           </motion.div>
         </div>
 
@@ -204,7 +222,7 @@ export function ContactCTA() {
                     Thank you{firstName ? `, ${firstName}` : ""}.
                   </h3>
                   <p className="mt-4 max-w-md text-alabaster/70">
-                    Your enquiry is with our office. We will be in touch within
+                    Your request is with our office. We will be in touch within
                     one business day.
                   </p>
                   <button
@@ -212,7 +230,61 @@ export function ContactCTA() {
                     onClick={reset}
                     className="mt-8 text-sm font-semibold text-gold-bright underline-offset-4 hover:underline"
                   >
-                    Send another enquiry
+                    Send another request
+                  </button>
+                </motion.div>
+              ) : status === "handoff" && handoff ? (
+                <motion.div
+                  key="handoff"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.8, ease: EASE.outExpo }}
+                  className="flex min-h-[460px] flex-col"
+                >
+                  <h3
+                    role="status"
+                    className="text-3xl font-semibold tracking-[-0.03em] md:text-4xl"
+                  >
+                    One tap to send{firstName ? `, ${firstName}` : ""}.
+                  </h3>
+                  <p className="mt-4 max-w-md text-alabaster/70">
+                    Your message is written. Send it from your own phone or email and
+                    it goes straight to {siteConfig.broker.name}.
+                  </p>
+
+                  <p className="mt-7 max-h-56 overflow-y-auto rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-relaxed whitespace-pre-line text-alabaster/80">
+                    {handoff.text}
+                  </p>
+
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                    <MagneticButton
+                      href={handoff.smsHref}
+                      size="lg"
+                      strength={0.2}
+                      icon={<Icon.Message />}
+                      className="w-full sm:w-auto"
+                    >
+                      Text it to {siteConfig.broker.name.split(" ")[0]}
+                    </MagneticButton>
+                    <MagneticButton
+                      href={handoff.mailHref}
+                      size="lg"
+                      variant="outline"
+                      strength={0.2}
+                      icon={<Icon.Mail />}
+                      className="w-full sm:w-auto"
+                    >
+                      Email it
+                    </MagneticButton>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setStatus("idle")}
+                    className="mt-6 self-start py-2 text-sm font-semibold text-gold-bright underline-offset-4 hover:underline"
+                  >
+                    Change my details
                   </button>
                 </motion.div>
               ) : (
@@ -234,7 +306,7 @@ export function ContactCTA() {
                         <button
                           type="button"
                           onClick={() => setInquiry({ intent })}
-                          aria-label="Remove this listing from the enquiry"
+                          aria-label="Remove this listing from the request"
                           className="grid size-5 place-items-center rounded-full bg-gold/20 text-xs transition-colors hover:bg-gold hover:text-obsidian"
                         >
                           <Icon.Close />
@@ -343,7 +415,7 @@ export function ContactCTA() {
                         onChange={(event) => setField("message", event.target.value)}
                         placeholder={
                           listing
-                            ? `I'd like to arrange a private showing of ${formatStreetAddress(listing.address)}.`
+                            ? `I'd like to see ${formatStreetAddress(listing.address)}.`
                             : "A neighborhood, a budget, a property you'd like valued…"
                         }
                         className={cn(INPUT, "h-auto resize-none py-3.5 leading-relaxed")}
@@ -385,8 +457,8 @@ export function ContactCTA() {
                       {status === "submitting" ? "Sending…" : "Request my consultation"}
                     </MagneticButton>
                     <p className="max-w-[30ch] text-xs leading-relaxed text-alabaster/45">
-                      By submitting, you agree to be contacted by {siteConfig.name} about
-                      your enquiry.
+                      By sending, you agree to be contacted by {siteConfig.name} about
+                      your request.
                     </p>
                   </div>
                 </motion.form>
@@ -401,8 +473,9 @@ export function ContactCTA() {
 
 /* -------------------------------------------------------------------------- */
 
+// 16px on phones: iOS zooms the whole page into any field with smaller text.
 const INPUT =
-  "h-13 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-[15px] text-alabaster outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-alabaster/30 hover:border-white/25 focus:border-gold focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgb(245_183_0/0.14)] aria-invalid:border-scarlet";
+  "h-13 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-base text-alabaster md:text-[15px] outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-alabaster/30 hover:border-white/25 focus:border-gold focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgb(245_183_0/0.14)] aria-invalid:border-scarlet";
 
 function FieldShell({
   label,

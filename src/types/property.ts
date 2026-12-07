@@ -130,7 +130,7 @@ export interface Property {
 }
 
 /** Identifier of a price band defined in `lib/filters`. */
-export type PriceBandId = "any" | "under-5m" | "5m-10m" | "over-10m";
+export type PriceBandId = "any" | "under-500k" | "500k-1m" | "over-1m";
 
 /** UI search state. `"all"` / `"any"` / `0` mean "no constraint". */
 export interface PropertyFilters {

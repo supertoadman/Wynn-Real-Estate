@@ -2,6 +2,8 @@ export { properties } from "./properties";
 export { neighborhoods } from "./neighborhoods";
 export {
   brokerageFacts,
+  demoNav,
+  demoPillarPhotos,
   marqueePhrases,
   primaryNav,
   servicePillars,

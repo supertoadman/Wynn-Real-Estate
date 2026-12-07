@@ -307,7 +307,7 @@ function QuickViewPanel({
               </a>
             </div>
             <MagneticButton onClick={requestShowing} size="lg" strength={0.2}>
-              {sold ? "Find a home like this" : "Request a private showing"}
+              {sold ? "Find a home like this" : "Ask to see this home"}
             </MagneticButton>
           </footer>
         </motion.div>

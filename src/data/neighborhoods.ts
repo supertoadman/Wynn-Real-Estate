@@ -2,118 +2,99 @@ import type { Neighborhood } from "@/types";
 import { stockPhoto } from "./media";
 
 /**
- * MOCK NEIGHBORHOODS — fictional placeholder areas and market statistics.
- * Replace with the brokerage's real service areas and a market-data feed.
+ * SAMPLE NEIGHBORHOODS for the demo page (`/demo`). The towns are real places
+ * near the office, chosen as a guess because the broker left "towns you work
+ * in" blank. The descriptions are general, but every market figure is made
+ * up and the photos are stock images taken elsewhere. Replace with the
+ * broker's real service areas and Bright MLS market data.
  */
 export const neighborhoods: Neighborhood[] = [
   {
-    slug: "crown-ridge",
-    name: "Crown Ridge",
-    tagline: "Gated hillside estates",
+    slug: "huntingdon-valley",
+    name: "Huntingdon Valley",
+    tagline: "Colonials and split-levels on generous lots",
     description:
-      "The region's most coveted elevation: architect-designed estates on acre-plus lots, private gates, and views that run from the skyline to the sea.",
+      "Home to our office. Stone and brick colonials, mid-century split-levels and larger homes on an acre or more, on wooded streets just over the Philadelphia line.",
     heroImage: {
-      url: stockPhoto("1416331108676-a22ccb276e35"),
-      alt: "Hillside estate with pool at twilight in Crown Ridge",
+      url: stockPhoto("1783197677947-12060a1405fe"),
+      alt: "Two-story house with a front porch and a wide lawn",
     },
-    coordinates: { latitude: 33.6431, longitude: -117.8394 },
-    character: ["Gated", "Panoramic views", "Acre+ lots"],
+    coordinates: { latitude: 40.1365, longitude: -75.0582 },
+    character: ["Larger lots", "Wooded streets", "Near the city line"],
     market: {
-      medianSalePrice: 9_850_000,
-      medianPriceChangeYoY: 8.4,
-      averageDaysOnMarket: 38,
-      pricePerSqFt: 1_420,
-      activeListings: 14,
-      saleToListRatio: 98.6,
-      trend: [8.9, 9.0, 9.05, 9.2, 9.15, 9.3, 9.45, 9.4, 9.6, 9.7, 9.78, 9.85],
-    },
-  },
-  {
-    slug: "harbor-point",
-    name: "Harbor Point",
-    tagline: "Waterfront & private docks",
-    description:
-      "A protected peninsula of contemporary waterfront homes, where deep-water docks and sunset terraces come standard and inventory rarely lasts a month.",
-    heroImage: {
-      url: stockPhoto("1499793983690-e29da59ef1c2"),
-      alt: "Waterfront residence over calm water at Harbor Point",
-    },
-    coordinates: { latitude: 33.6058, longitude: -117.9041 },
-    character: ["Waterfront", "Private docks", "Walkable marina"],
-    market: {
-      medianSalePrice: 7_200_000,
-      medianPriceChangeYoY: 11.2,
-      averageDaysOnMarket: 19,
-      pricePerSqFt: 1_610,
-      activeListings: 6,
-      saleToListRatio: 102.3,
-      trend: [6.3, 6.35, 6.5, 6.48, 6.6, 6.75, 6.7, 6.85, 6.95, 7.0, 7.12, 7.2],
-    },
-  },
-  {
-    slug: "meridian-district",
-    name: "Meridian District",
-    tagline: "Skyline penthouses",
-    description:
-      "Downtown's cultural core, defined by full-service towers, private clubs and penthouses with terraces the size of gardens.",
-    heroImage: {
-      url: stockPhoto("1480714378408-67cf0d13bc1b"),
-      alt: "Meridian District skyline in evening light",
-    },
-    coordinates: { latitude: 33.6172, longitude: -117.8756 },
-    character: ["Full-service towers", "Arts & dining", "Lock-and-leave"],
-    market: {
-      medianSalePrice: 3_450_000,
-      medianPriceChangeYoY: 4.1,
-      averageDaysOnMarket: 46,
-      pricePerSqFt: 1_180,
+      medianSalePrice: 585_000,
+      medianPriceChangeYoY: 5.1,
+      averageDaysOnMarket: 18,
+      pricePerSqFt: 248,
       activeListings: 31,
-      saleToListRatio: 97.4,
-      trend: [3.3, 3.32, 3.28, 3.35, 3.38, 3.36, 3.4, 3.42, 3.39, 3.44, 3.43, 3.45],
+      saleToListRatio: 100.4,
+      trend: [556, 560, 563, 562, 567, 570, 572, 575, 577, 579, 583, 585],
     },
   },
   {
-    slug: "old-vine",
-    name: "Old Vine",
-    tagline: "Heritage manors",
+    slug: "abington",
+    name: "Abington",
+    tagline: "Brick colonials near the train",
     description:
-      "Century-old estates on canopy-lined lanes. Old Vine trades quietly, often off-market, and rewards buyers who value provenance over novelty.",
+      "Tree-lined streets of brick and stone colonials and twins, with several regional rail stations into Center City.",
     heroImage: {
-      url: stockPhoto("1449844908441-8829872d2607"),
-      alt: "Tree-lined lane and heritage home in Old Vine",
+      url: stockPhoto("1776794613474-5dad28ddd7de"),
+      alt: "White colonial house with dark shutters",
     },
-    coordinates: { latitude: 33.6641, longitude: -117.8117 },
-    character: ["Historic", "Canopy streets", "Off-market trades"],
+    coordinates: { latitude: 40.1209, longitude: -75.1179 },
+    character: ["Regional rail", "Colonials and twins", "Established streets"],
     market: {
-      medianSalePrice: 5_600_000,
+      medianSalePrice: 455_000,
       medianPriceChangeYoY: 6.3,
-      averageDaysOnMarket: 29,
-      pricePerSqFt: 985,
-      activeListings: 9,
-      saleToListRatio: 100.8,
-      trend: [5.2, 5.25, 5.22, 5.3, 5.36, 5.4, 5.38, 5.45, 5.5, 5.52, 5.57, 5.6],
+      averageDaysOnMarket: 14,
+      pricePerSqFt: 236,
+      activeListings: 44,
+      saleToListRatio: 101.8,
+      trend: [428, 431, 433, 437, 436, 441, 444, 446, 449, 450, 453, 455],
     },
   },
   {
-    slug: "sablewood",
-    name: "Sablewood",
-    tagline: "Garden estates on acreage",
+    slug: "jenkintown",
+    name: "Jenkintown",
+    tagline: "A walkable borough",
     description:
-      "Room to breathe within twenty minutes of downtown: multi-acre garden estates, new-build farmhouses and the area's top-ranked schools.",
+      "A small borough with a downtown of its own: shops and restaurants, a train station, and streets of twins, townhouses and older single homes.",
     heroImage: {
-      url: stockPhoto("1564013799919-ab600027ffc6"),
-      alt: "Garden estate with pool in Sablewood",
+      url: stockPhoto("1768790997680-6dc2f933c536"),
+      alt: "Row of brick buildings along a small-town street",
     },
-    coordinates: { latitude: 33.6889, longitude: -117.7862 },
-    character: ["Multi-acre lots", "Top schools", "New construction"],
+    coordinates: { latitude: 40.0959, longitude: -75.1252 },
+    character: ["Walkable", "Train station", "Twins and townhouses"],
     market: {
-      medianSalePrice: 3_900_000,
-      medianPriceChangeYoY: 9.7,
-      averageDaysOnMarket: 24,
-      pricePerSqFt: 760,
-      activeListings: 17,
-      saleToListRatio: 101.5,
-      trend: [3.5, 3.52, 3.58, 3.6, 3.66, 3.7, 3.72, 3.78, 3.8, 3.84, 3.88, 3.9],
+      medianSalePrice: 399_000,
+      medianPriceChangeYoY: 4.6,
+      averageDaysOnMarket: 16,
+      pricePerSqFt: 229,
+      activeListings: 9,
+      saleToListRatio: 100.9,
+      trend: [381, 383, 382, 386, 388, 390, 391, 393, 394, 396, 398, 399],
+    },
+  },
+  {
+    slug: "southampton",
+    name: "Southampton",
+    tagline: "Bucks County, with new construction",
+    description:
+      "Just over the Bucks County line: ranches, colonials and newer homes on larger lots, with some new construction.",
+    heroImage: {
+      url: stockPhoto("1761013320045-d29e4f10bcbc"),
+      alt: "White house with a wraparound porch on a wide lawn",
+    },
+    coordinates: { latitude: 40.1734, longitude: -75.0416 },
+    character: ["Bucks County", "Larger lots", "New construction"],
+    market: {
+      medianSalePrice: 515_000,
+      medianPriceChangeYoY: 4.2,
+      averageDaysOnMarket: 21,
+      pricePerSqFt: 241,
+      activeListings: 18,
+      saleToListRatio: 99.6,
+      trend: [494, 497, 499, 498, 502, 504, 506, 507, 509, 511, 513, 515],
     },
   },
 ];

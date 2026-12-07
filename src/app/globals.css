@@ -48,6 +48,7 @@
   --animate-pulse-ring: pulse-ring 2.2s var(--ease-out-expo) infinite;
   --animate-scroll-cue: scroll-cue 2.4s var(--ease-in-out-quart) infinite;
   --animate-sheen: sheen 1.1s var(--ease-out-expo);
+  --animate-glint: glint 7s var(--ease-in-out-quart) infinite;
 
   @keyframes marquee {
     to {
@@ -92,6 +93,17 @@
     }
     to {
       transform: translateX(220%) skewX(-18deg);
+    }
+  }
+
+  /* A slow pass of light across a card, then a long rest. */
+  @keyframes glint {
+    0%,
+    62% {
+      transform: translateX(-140%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(460%) skewX(-18deg);
     }
   }
 }
@@ -173,6 +185,25 @@
    Utilities — glass, glow, gradient text
    ========================================================================== */
 
+/*
+ * Page gutter. The viewport is set to cover the whole screen, so on a phone
+ * held sideways the gutter grows to clear the notch and rounded corners.
+ */
+@utility gutter {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+  @media (min-width: 48rem) {
+    padding-left: max(2.5rem, env(safe-area-inset-left));
+    padding-right: max(2.5rem, env(safe-area-inset-right));
+  }
+}
+
+/*
+ * Frosted panels. Keep `-webkit-backdrop-filter` ABOVE `backdrop-filter`:
+ * the other way round, the CSS minifier keeps only the prefixed line, and
+ * every browser but Safari loses the blur.
+ */
+
 /* Dark frosted panel for use over imagery / WebGL. */
 @utility glass {
   background: linear-gradient(
@@ -181,8 +212,8 @@
     rgb(255 255 255 / 0.025) 45%,
     rgb(255 255 255 / 0.05)
   );
-  backdrop-filter: blur(22px) saturate(150%);
   -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid rgb(255 255 255 / 0.1);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.08),
@@ -192,16 +223,16 @@
 /* Heavier, near-opaque glass for the sticky navbar and drawers. */
 @utility glass-solid {
   background: rgb(9 9 11 / 0.72);
-  backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   border-color: rgb(255 255 255 / 0.08);
 }
 
 /* Light frosted panel for alabaster sections. */
 @utility glass-light {
   background: rgb(255 255 255 / 0.6);
-  backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid rgb(9 9 11 / 0.08);
 }
 

@@ -6,6 +6,7 @@ import { useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion, type MousePosition } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { CanvasErrorBoundary } from "./CanvasErrorBoundary";
+import type { HeroStage } from "./HeroScene";
 
 // Three.js is ~150 kB gzipped and needs `window`: load it in the browser
 // only, after the hero's text has painted.
@@ -14,6 +15,8 @@ const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 interface HeroCanvasProps {
   pointer: RefObject<MousePosition>;
   progress: RefObject<number>;
+  /** Where to frame the model on a stacked layout (see `HeroStage`). */
+  stage?: RefObject<HeroStage | null>;
   className?: string;
 }
 
@@ -22,7 +25,7 @@ interface HeroCanvasProps {
  * context exists, pauses rendering while the hero is off screen, and falls
  * back to nothing (the CSS backdrop) if WebGL is unavailable.
  */
-export function HeroCanvas({ pointer, progress, className }: HeroCanvasProps) {
+export function HeroCanvas({ pointer, progress, stage, className }: HeroCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const onScreen = useInView(container);
   const reducedMotion = usePrefersReducedMotion();
@@ -42,6 +45,7 @@ export function HeroCanvas({ pointer, progress, className }: HeroCanvasProps) {
         <HeroScene
           pointer={pointer}
           progress={progress}
+          stage={stage}
           active={onScreen}
           reducedMotion={reducedMotion}
           onReady={() => setReady(true)}

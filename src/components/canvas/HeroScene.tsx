@@ -18,7 +18,8 @@ import {
  * opposite sides in crimson and gold.
  *
  *  - On load the storeys settle into place from an exploded stack.
- *  - The pointer orbits the model and swings the gold light.
+ *  - The pointer orbits the model and swings the gold light. With no mouse
+ *    (phones, tablets) the model turns slowly by itself instead.
  *  - Scrolling lifts the storeys apart again and dissolves the masses,
  *    leaving a blueprint-style exploded axonometric.
  *
@@ -41,6 +42,25 @@ const CAMERA = {
   distance: 18.5,
 };
 
+/**
+ * Rough size of the model as the camera sees it, in metres, with a margin.
+ * Used to fit it into a `HeroStage`.
+ */
+const MODEL_VIEW = { width: 11.4, height: 6.6 };
+
+/** The least height, in pixels, the model is given on a stacked layout. */
+const MIN_BAND = 150;
+
+/**
+ * Fog begins just behind the camera's focus and swallows the far grid. It is
+ * measured from the camera, so it has to move out with it on phones, where
+ * the camera stands further back; fixed, it would black out the model.
+ */
+const FOG = { start: 2, depth: 38 };
+
+/** Idle turn of the model, in radians either side of rest. */
+const SWAY = { mouse: 0.05, touch: 0.24 };
+
 const INTRO_SECONDS = 2.8;
 /** How far apart the storeys start (intro) and travel (scroll). */
 const INTRO_EXPLODE = 1.7;
@@ -60,11 +80,22 @@ interface AnimationState {
   reveal: number;
 }
 
+/**
+ * The band of the canvas the model should fill, as fractions of its height
+ * from the top. Set on stacked (phone) layouts, where the copy sits below
+ * the model; `null` leaves the wide-screen composition in charge.
+ */
+export interface HeroStage {
+  top: number;
+  bottom: number;
+}
+
 export interface HeroSceneProps {
   /** Normalised pointer position (see `useMousePosition`). */
   pointer: RefObject<MousePosition>;
   /** Scroll progress through the hero, 0 → 1. */
   progress: RefObject<number>;
+  stage?: RefObject<HeroStage | null>;
   /** Render continuously only while the hero is on screen. */
   active: boolean;
   /** Render a single composed still instead of animating. */
@@ -75,6 +106,7 @@ export interface HeroSceneProps {
 export default function HeroScene({
   pointer,
   progress,
+  stage,
   active,
   reducedMotion,
   onReady,
@@ -89,9 +121,17 @@ export default function HeroScene({
       onCreated={() => onReady?.()}
       style={{ pointerEvents: "none" }}
     >
-      <fog attach="fog" args={[COLOR.obsidian, 22, 58]} />
+      <fog
+        attach="fog"
+        args={[COLOR.obsidian, CAMERA.distance + FOG.start, CAMERA.distance + FOG.depth]}
+      />
       <Lighting pointer={pointer} />
-      <Model pointer={pointer} progress={progress} reducedMotion={reducedMotion} />
+      <Model
+        pointer={pointer}
+        progress={progress}
+        stage={stage}
+        reducedMotion={reducedMotion}
+      />
       <Dust />
     </Canvas>
   );
@@ -133,36 +173,69 @@ function Lighting({ pointer }: Pick<HeroSceneProps, "pointer">) {
 function Model({
   pointer,
   progress,
+  stage,
   reducedMotion,
-}: Pick<HeroSceneProps, "pointer" | "progress" | "reducedMotion">) {
+}: Pick<HeroSceneProps, "pointer" | "progress" | "stage" | "reducedMotion">) {
   const rig = useRef<THREE.Group>(null);
+  // No mouse to orbit the model, so let it turn by itself.
+  const sway = useMemo(
+    () => (window.matchMedia("(hover: hover)").matches ? SWAY.mouse : SWAY.touch),
+    [],
+  );
   const intro = useRef(reducedMotion ? 1 : 0);
   const animation = useRef<AnimationState>({
     explode: reducedMotion ? 0 : INTRO_EXPLODE,
     blueprint: 0,
     reveal: reducedMotion ? 1 : 0,
   });
-  const framing = useRef({ width: 0, height: 0, distance: 1 });
+  const framing = useRef({ width: 0, height: 0, top: -1, bottom: -1, distance: 1 });
   const target = useMemo(() => new THREE.Vector3(...RESIDENCE_CENTER), []);
 
   useFrame((state, delta) => {
     // Clamp the step so a stalled tab cannot fling the animation forward.
     const dt = Math.min(delta, 0.1);
-    const { camera, size, clock } = state;
+    const { camera, size, clock, scene } = state;
     const scroll = clamp(progress.current, 0, 1);
     const mouse = pointer.current;
     const anim = animation.current;
     const frame = framing.current;
+    const band = stage?.current ?? null;
 
     // Responsive framing: push the model to the right of the headline on
-    // wide screens, and up above it on portrait ones.
-    if (frame.width !== size.width || frame.height !== size.height) {
+    // wide screens; on stacked layouts, fit it into the band above the copy.
+    if (
+      frame.width !== size.width ||
+      frame.height !== size.height ||
+      frame.top !== (band?.top ?? -1) ||
+      frame.bottom !== (band?.bottom ?? -1)
+    ) {
       frame.width = size.width;
       frame.height = size.height;
+      frame.top = band?.top ?? -1;
+      frame.bottom = band?.bottom ?? -1;
       const aspect = size.width / size.height;
-      const shiftX = aspect > 1.5 ? 0.2 : aspect > 1 ? 0.16 : 0;
-      const shiftY = aspect > 1 ? -0.02 : 0.2;
+      let shiftX = aspect > 1.5 ? 0.2 : aspect > 1 ? 0.16 : 0;
+      let shiftY = aspect > 1 ? -0.02 : 0.2;
       frame.distance = aspect > 1.5 ? 1.08 : aspect > 1 ? 1.2 : 1.8;
+
+      if (band && camera instanceof THREE.PerspectiveCamera) {
+        // Never let the band collapse: a very short screen overlaps the copy
+        // a little rather than shrinking the model to nothing.
+        const span = Math.max(band.bottom - band.top, MIN_BAND / size.height);
+        const centre = band.top + span / 2;
+        const reach = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const fitHeight = MODEL_VIEW.height / (reach * span);
+        const fitWidth = MODEL_VIEW.width / (reach * aspect);
+        shiftX = 0;
+        shiftY = 0.5 - centre;
+        frame.distance = Math.max(fitHeight, fitWidth) / CAMERA.distance;
+      }
+
+      if (scene.fog instanceof THREE.Fog) {
+        const stand = CAMERA.distance * frame.distance;
+        scene.fog.near = stand + FOG.start;
+        scene.fog.far = stand + FOG.depth;
+      }
 
       if (camera instanceof THREE.PerspectiveCamera) {
         camera.setViewOffset(
@@ -181,21 +254,24 @@ function Model({
     const settled = 1 - Math.pow(1 - intro.current, 4);
 
     anim.reveal = settled;
+    // On a stacked layout the model leaves the screen in the first third of
+    // the scroll, so the drawing has to come apart sooner to be seen.
+    const travel = band ? clamp(scroll * 2.4, 0, 1) : scroll;
     anim.explode = damp(
       anim.explode,
-      (1 - settled) * INTRO_EXPLODE + smoothstep(scroll, 0, 0.9) * SCROLL_EXPLODE,
+      (1 - settled) * INTRO_EXPLODE + smoothstep(travel, 0, 0.9) * SCROLL_EXPLODE,
       5,
       dt,
     );
-    anim.blueprint = damp(anim.blueprint, smoothstep(scroll, 0.08, 0.75), 5, dt);
+    anim.blueprint = damp(anim.blueprint, smoothstep(travel, 0.08, 0.75), 5, dt);
 
     // Model: orbit with the pointer, drift at rest, turn with scroll.
     const model = rig.current;
     if (model) {
-      const sway = Math.sin(clock.elapsedTime * 0.22) * 0.05;
+      const drift = Math.sin(clock.elapsedTime * 0.22) * sway;
       model.rotation.y = damp(
         model.rotation.y,
-        mouse.nx * 0.24 + sway + scroll * 0.95 + (1 - settled) * -0.5,
+        mouse.nx * 0.24 + drift + scroll * 0.95 + (1 - settled) * -0.5,
         3,
         dt,
       );

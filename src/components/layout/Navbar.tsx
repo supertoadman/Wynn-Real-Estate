@@ -2,13 +2,15 @@
 
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icon, Logo, MagneticButton } from "@/components/ui";
-import { primaryNav } from "@/data";
+import { demoNav, primaryNav } from "@/data";
 import { useAnchorClick } from "@/hooks";
 import { EASE } from "@/lib/animations";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { DemoNotice } from "./DemoNotice";
 import { MobileDrawer } from "./MobileDrawer";
 
 /**
@@ -21,6 +23,10 @@ export function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const handleAnchorClick = useAnchorClick();
+  // `/demo` has its own sections (listings, neighborhoods), so its own menu.
+  const isDemo = usePathname().startsWith("/demo");
+  const nav = isDemo ? demoNav : primaryNav;
+  const home = isDemo ? "/demo" : "/";
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() ?? 0;
@@ -39,9 +45,10 @@ export function Navbar() {
         transition={{ duration: 0.7, ease: EASE.outExpo }}
         className="fixed inset-x-0 top-0 z-50"
       >
+        {isDemo && <DemoNotice />}
         <div
           className={cn(
-            "border-b transition-[background-color,border-color,backdrop-filter] duration-500",
+            "border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-500",
             scrolled || drawerOpen
               ? "glass-solid"
               : "border-transparent bg-transparent",
@@ -49,19 +56,19 @@ export function Navbar() {
         >
           <nav
             aria-label="Primary"
-            className="mx-auto flex h-[72px] max-w-[1680px] items-center justify-between gap-6 px-5 md:px-10"
+            className="mx-auto flex h-[72px] max-w-[1680px] items-center justify-between gap-6 gutter"
           >
             <Link
-              href="/"
+              href={home}
               aria-label={`${siteConfig.name} — home`}
-              onClick={(event) => handleAnchorClick(event, "/#top")}
+              onClick={(event) => handleAnchorClick(event, `${home}#top`)}
               className="text-alabaster"
             >
               <Logo />
             </Link>
 
             <ul className="hidden items-center gap-9 lg:flex">
-              {primaryNav.map((item) => (
+              {nav.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -85,7 +92,7 @@ export function Navbar() {
               </a>
 
               <MagneticButton
-                href="/#contact"
+                href="#contact"
                 size="md"
                 className="hidden sm:inline-flex"
               >
@@ -128,7 +135,7 @@ export function Navbar() {
         />
       </motion.header>
 
-      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <MobileDrawer items={nav} open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </>
   );
 }

@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     return json(
       {
         ok: false,
-        message: `We couldn't send your enquiry just now. Please try again, or call ${siteConfig.contact.phone}.`,
+        message: `We couldn't send your request just now. Please try again, or call ${siteConfig.contact.phone}.`,
       },
       502,
     );

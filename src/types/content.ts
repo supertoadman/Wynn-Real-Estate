@@ -36,8 +36,7 @@ export interface ServicePillar {
     label: string;
     href: string;
   };
-  image: {
-    url: string;
-    alt: string;
-  };
 }
+
+/** Photos to sit behind the service pillars, keyed by pillar. */
+export type PillarPhotos = Partial<Record<LeadIntent, { url: string; alt: string }>>;

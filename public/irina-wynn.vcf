@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Wynn;Irina;;;
+FN:Irina Wynn
+ORG:Wynn Real Estate
+TITLE:Broker, REALTOR®
+TEL;TYPE=CELL,VOICE,PREF:+12154217867
+TEL;TYPE=WORK,VOICE:+12159381777
+EMAIL;TYPE=WORK,INTERNET:wynnrealestate@hotmail.com
+ADR;TYPE=WORK:;;2327 Huntingdon Pike;Huntingdon Valley;PA;19006;USA
+NOTE:Pennsylvania real estate broker\, license RM420352. Call or text. By appointment only.
+END:VCARD
